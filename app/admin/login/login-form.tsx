@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { signIn } from "./actions";
 
 export function LoginForm() {
   const router = useRouter();
@@ -15,11 +15,17 @@ export function LoginForm() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    // Del lado del servidor (ver ./actions.ts): anda aunque la red del
+    // navegador no llegue a Supabase.
+    let res;
+    try {
+      res = await signIn(email, password);
+    } catch {
+      res = { ok: false as const, error: "No se pudo conectar. Revisá la conexión y probá de nuevo." };
+    }
     setLoading(false);
-    if (error) {
-      setError("Email o contraseña incorrectos.");
+    if (!res.ok) {
+      setError(res.error);
       return;
     }
     router.replace("/admin");

@@ -1,24 +1,16 @@
-"use client";
+import { signOut } from "@/app/admin/login/actions";
 
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-
+// Cierra la sesión del lado del servidor (ver app/admin/login/actions.ts):
+// anda aunque la red del navegador no llegue a Supabase.
 export function SignOutButton() {
-  const router = useRouter();
-
-  async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.replace("/login");
-    router.refresh();
-  }
-
   return (
-    <button
-      onClick={handleSignOut}
-      className="text-sm panel-label hover:opacity-80 hover:text-red-500 active:scale-95 transition"
-    >
-      Cerrar sesión
-    </button>
+    <form action={signOut}>
+      <button
+        type="submit"
+        className="text-sm panel-label hover:opacity-80 hover:text-red-500 active:scale-95 transition"
+      >
+        Cerrar sesión
+      </button>
+    </form>
   );
 }
